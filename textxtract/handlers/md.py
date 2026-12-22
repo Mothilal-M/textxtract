@@ -16,7 +16,7 @@ class MDHandler(FileTypeHandler):
                 import markdown
             except ImportError:
                 raise ExtractionError(
-                    "markdown package is not installed. Install with 'pip install text-extractor[md]'"
+                    "markdown package is not installed. Install with 'pip install textxtract[md]'"
                 )
             text = file_path.read_text(encoding=(config or {}).get("encoding", "utf-8"))
             # Optionally, convert markdown to plain text (strip HTML)
