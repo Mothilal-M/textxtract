@@ -1,0 +1,33 @@
+name: Validate contribution branches
+on:
+  push:
+    branches: [ci/verify-open-source-fixes-20261222]
+permissions:
+  contents: read
+jobs:
+  validate:
+    name: ${{ matrix.fix }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - fix: md
+            sha: e83de6320dcfcd7af89d243e875c983901646f00
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ matrix.sha }}
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install '.[dev,all]'
+      - run: python -m pytest --cov=textxtract --cov-report=term --cov-report=xml
+      - name: Verify standalone Markdown installation
+        run: |
+          python -m venv "$RUNNER_TEMP/textxtract-md"
+          "$RUNNER_TEMP/textxtract-md/bin/python" -m pip install '.[md]'
+          "$RUNNER_TEMP/textxtract-md/bin/python" -c "from pathlib import Path; import tempfile; from textxtract.handlers.md import MDHandler; p = Path(tempfile.mkdtemp()) / 'example.md'; p.write_text('**bold**', encoding='utf-8'); assert MDHandler().extract(p).strip() == 'bold'"
